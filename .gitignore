@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+data/raw/
+data/reviews.parquet
+data/reviews.csv
+data/analysis_summary.json
+review.html
+*.log
+HANDOFF.md
+probe.png

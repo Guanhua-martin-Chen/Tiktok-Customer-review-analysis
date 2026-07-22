@@ -1,6 +1,6 @@
 # TikTok Google Play Review Analysis
 
-Scrapes TikTok (`com.zhiliaoapp.musically`) reviews from the US English Google Play storefront, cleans and stores them, runs TF-IDF/NMF pain-point analysis, and generates an interactive `review.html` report. Older links using `com.zhiliaopp.musically` may return 404.
+Scrapes TikTok (`com.zhiliaoapp.musically`) reviews from the US Google Play storefront, cleans and stores them, runs English-language TF-IDF/NMF pain-point analysis, and generates an interactive `review.html` report. Older links using `com.zhiliaopp.musically` may return 404.
 
 ## Hosted report (GitHub Pages)
 
@@ -59,17 +59,30 @@ Edit `scrape/config.py`:
 
 ## Selectors (confirmed)
 
-Playwright validates the live page; bulk pagination uses `google-play-scraper` until the 6-month cutoff. Review cards use `div.EGFGHd` with `data-review-id`. Fields:
+Playwright validates the live page; bulk pagination uses `google-play-scraper` until the 6-month cutoff. Review cards use `div.RHo1pe` with a nested `data-review-id`. Fields:
 
 - User: `div.X5PpBb`
 - Body: `div.h3YV2d`
 - Date: `span.bp9Aid`
 - Rating: `div[role="img"][aria-label*="star"]`
 
-Cutoff: scraping stops when parsed review dates fall before `CUTOFF_DATE`, or after 8 idle scrolls with no new reviews.
+Cutoff: scraping stops when parsed review dates fall before `CUTOFF_DATE`, or after `MAX_IDLE_SCROLLS` scrolls with no new reviews.
+
+## Analysis approach
+
+- Rating, volume, and trend metrics use all cleaned reviews.
+- Pain points, representative quotes, and product recommendations use English 1–2 star reviews only.
+- TF-IDF features feed a six-component NMF model. Each review is assigned to its strongest topic, and duplicate human-readable labels are merged.
+- Topic cards report assigned review counts and shares rather than treating NMF weights as mention counts.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ## Limitations
 
 - Google Play UI pagination may not expose every review in the window.
 - DOM selectors can break if Google changes the store layout.
-- Language detection is approximate for short texts.
+- `langdetect` is approximate for short texts; non-English and ambiguous reviews are excluded from narrative text analysis.
